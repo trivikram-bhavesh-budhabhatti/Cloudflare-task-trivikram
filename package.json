@@ -1,0 +1,26 @@
+{
+  "name": "cf_ai_study_buddy",
+  "version": "1.0.0",
+  "description": "AI study buddy on Cloudflare: Llama 3.3 on Workers AI, Agents SDK (Durable Objects), Workflows, Workers Static Assets",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy": "vite build && wrangler deploy",
+    "types": "wrangler types",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.client.json"
+  },
+  "dependencies": {
+    "agents": "^0.34.1"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.70.2",
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.0",
+    "wrangler": "^4.169.1"
+  },
+  "private": true,
+  "type": "module"
+}

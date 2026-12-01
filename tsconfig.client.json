@@ -1,0 +1,9 @@
+{
+  // Browser code. Kept separate so DOM and Workers runtime types don't clash.
+  "extends": "agents/tsconfig",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"]
+  },
+  "include": ["src/client", "src/shared.ts", "vite.config.ts"]
+}

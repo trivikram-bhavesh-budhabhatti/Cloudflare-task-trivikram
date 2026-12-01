@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cf-ai-study-buddy",
+  "main": "src/server/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  // Static frontend (built by Vite) served from Workers Static Assets.
+  // Agent routes always hit the Worker first so WebSocket upgrades are never
+  // swallowed by the SPA fallback.
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/agents/*"]
+  },
+
+  // LLM: Llama 3.3 70B on Workers AI. Always runs remotely, even in `npm run dev`.
+  "ai": { "binding": "AI", "remote": true },
+
+  // Memory/state + coordination: one Agent (SQLite-backed Durable Object) per learner.
+  "durable_objects": {
+    "bindings": [{ "name": "StudyBuddy", "class_name": "StudyBuddy" }]
+  },
+
+  // Durable multi-step pipeline that turns a chat session into a recap + quiz.
+  "workflows": [
+    {
+      "name": "study-session-workflow",
+      "binding": "STUDY_SESSION_WORKFLOW",
+      "class_name": "StudySessionWorkflow"
+    }
+  ],
+
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["StudyBuddy"] }]
+}

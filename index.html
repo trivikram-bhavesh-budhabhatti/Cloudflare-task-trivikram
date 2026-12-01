@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Study Buddy</title>
+    <meta name="description" content="An AI tutor that remembers what you're learning. Built on Cloudflare Workers AI, Agents and Workflows." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>" />
+    <link rel="stylesheet" href="/src/client/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">📚</span>
+        <div>
+          <h1>Study Buddy</h1>
+          <p class="subtitle" id="greeting">An AI tutor that remembers what you're learning</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="status" id="status" data-state="connecting">Connecting…</span>
+        <button class="btn btn-primary" id="wrapUp" type="button" title="Run the recap Workflow: summary, key concepts and a quiz">
+          Wrap up session
+        </button>
+        <button class="btn btn-ghost sidebar-toggle" id="sidebarToggle" type="button" aria-controls="sidebar" aria-expanded="false">
+          Memory
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <main class="chat" aria-label="Chat">
+        <div class="messages" id="messages" aria-live="polite">
+          <div class="empty" id="empty">
+            <h2>What are you learning today?</h2>
+            <p>Tell me your goal and I'll tutor you. I remember your goals, strengths and weak spots between sessions.</p>
+            <div class="suggestions">
+              <button type="button" class="chip">I'm preparing for a data structures interview. Quiz me on hash maps.</button>
+              <button type="button" class="chip">Explain how TCP's three-way handshake works.</button>
+              <button type="button" class="chip">I'm new to Rust. What is ownership?</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="workflow" id="workflow" hidden>
+          <div class="workflow-head">
+            <span id="workflowMessage">Working…</span>
+            <span class="workflow-step" id="workflowStep"></span>
+          </div>
+          <div class="progress"><div class="progress-bar" id="workflowBar"></div></div>
+        </div>
+
+        <form class="composer" id="composer" autocomplete="off">
+          <textarea id="input" rows="1" placeholder="Ask anything, or describe what you want to learn…" aria-label="Message" maxlength="4000"></textarea>
+          <button class="btn btn-icon" id="mic" type="button" title="Speak your message" aria-label="Speak your message" hidden>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+          </button>
+          <button class="btn btn-primary" id="send" type="submit">Send</button>
+        </form>
+      </main>
+
+      <aside class="sidebar" id="sidebar" aria-label="Memory and recaps">
+        <div class="tabs" role="tablist">
+          <button role="tab" class="tab" id="tab-memory" aria-selected="true" aria-controls="panel-memory">Memory <span class="count" id="memoryCount">0</span></button>
+          <button role="tab" class="tab" id="tab-recaps" aria-selected="false" aria-controls="panel-recaps">Recaps <span class="count" id="recapCount">0</span></button>
+        </div>
+
+        <section class="panel" id="panel-memory" role="tabpanel" aria-labelledby="tab-memory">
+          <p class="hint">Long-term facts I've learned about you. They shape every reply. Remove anything that's wrong.</p>
+          <ul class="memory-list" id="memoryList"></ul>
+          <p class="placeholder" id="memoryEmpty">Nothing yet. Tell me about your goals and background.</p>
+        </section>
+
+        <section class="panel" id="panel-recaps" role="tabpanel" aria-labelledby="tab-recaps" hidden>
+          <p class="hint">"Wrap up session" runs a durable Workflow that writes a recap and a quiz. Missed questions become things I'll help you review.</p>
+          <ul class="recap-list" id="recapList"></ul>
+          <p class="placeholder" id="recapEmpty">No recaps yet.</p>
+        </section>
+
+        <footer class="sidebar-footer">
+          <button class="btn btn-danger-ghost" id="reset" type="button">Reset everything</button>
+        </footer>
+      </aside>
+    </div>
+
+    <dialog class="quiz" id="quiz" aria-labelledby="quizTitle">
+      <form method="dialog" id="quizForm">
+        <header class="quiz-head">
+          <h2 id="quizTitle">Quiz</h2>
+          <button class="btn btn-ghost" value="close" type="submit" aria-label="Close quiz">✕</button>
+        </header>
+        <div class="quiz-body" id="quizBody"></div>
+        <footer class="quiz-foot">
+          <span class="quiz-score" id="quizScore"></span>
+          <button class="btn btn-primary" id="quizSubmit" type="button">Submit answers</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+
+    <script type="module" src="/src/client/main.ts"></script>
+  </body>
+</html>
